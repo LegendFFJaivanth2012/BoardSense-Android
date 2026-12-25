@@ -2,259 +2,460 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101820">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1117">
 <title>BoardSense</title>
 <script src="chess.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#101820;--panel:#1b2a36;--line:#304454;--gold:#e9c46a;--muted:#aeb9c4;--white:#eee4d4;--green:#829b83}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f5f7;font:15px system-ui,-apple-system,sans-serif;padding:18px}
-.wrap{max-width:560px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 16px}h1{font-size:28px;line-height:1;margin:0;color:var(--gold)}h2{font-size:17px;margin:0 0 10px}.sub{color:var(--muted);margin:8px 0 16px;font-size:13px}
-.pill{font-size:11px;border:1px solid var(--line);border-radius:30px;padding:6px 9px;color:#c9d6df}
-.panel{background:var(--panel);border:1px solid #263947;border-radius:14px;padding:14px;margin-top:14px}
-.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:5px solid #273a49;border-radius:10px;overflow:hidden;box-shadow:0 8px 25px #0005}
-.sq{position:relative;display:grid;place-items:center;font-size:clamp(26px,8.4vw,45px);line-height:1;cursor:pointer;user-select:none}
-.light{background:#e9ddc8;color:#17232c}.dark{background:#78917d;color:#17232c}.selected{box-shadow:inset 0 0 0 4px var(--gold)}
-.sq.target:after{content:"";position:absolute;width:23%;height:23%;border-radius:50%;background:#263c3b80}
-.sq.capture:after{content:"";position:absolute;inset:3px;border:4px solid #263c3b80;border-radius:50%}
-.statusline{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:24px;font-weight:650}.muted{color:var(--muted);font-size:12px;line-height:1.5}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button,select,input{font:inherit}button{border:0;border-radius:9px;padding:10px 13px;background:var(--gold);color:#17212b;font-weight:700;cursor:pointer}button.secondary{background:#314656;color:#f4f6f8}button.ghost{background:transparent;color:#d9e2e8;border:1px solid var(--line)}button:disabled{opacity:.45}
-button.small{padding:7px 9px;font-size:12px}.status{color:var(--muted);font-size:12px;margin-top:9px;min-height:18px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.evalrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.evalscore{color:var(--gold);font-weight:800;min-width:48px}.move{font-weight:700}.pv{color:var(--muted);font-size:12px;margin-top:3px}
-select,input[type=text]{background:#10202b;color:white;border:1px solid var(--line);border-radius:8px;padding:9px;max-width:100%}
-input[type=file]{display:none}.photo{width:100%;max-height:220px;object-fit:contain;background:#0d161d;border-radius:9px;margin-top:10px}
-.palette{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}.palette button{padding:8px 0;font-size:21px;background:#263b49;color:white}.palette button.active{outline:2px solid var(--gold);background:#3c5362}.editorboard{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:4px solid #273a49;border-radius:8px;overflow:hidden}.editorboard .sq{font-size:clamp(22px,7vw,37px)}
-textarea{width:100%;min-height:56px;background:#10202b;color:white;border:1px solid var(--line);border-radius:8px;padding:9px}
-details summary{cursor:pointer;color:#d9e2e8;font-weight:650}.history{font-size:13px;color:var(--muted);line-height:1.6;max-height:80px;overflow:auto}
-.hidden{display:none!important}.notice{background:#172c32;border-left:3px solid var(--gold);padding:10px;border-radius:7px;color:#ced9de;font-size:12px;line-height:1.5}
+:root{color-scheme:dark;--bg:#0b1117;--panel:#121c25;--panel2:#17232e;--line:#263744;--line2:#344957;--text:#eef4f5;--muted:#9aaab5;--lime:#c8f169;--lime2:#a4cf42;--cyan:#76d5d2;--red:#f28b82;--amber:#efc36a;--light:#eadfca;--dark:#729080;--shadow:0 22px 60px #0005}
+*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#1b3036 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{border:0;cursor:pointer;transition:transform .12s ease,background .12s ease,border-color .12s ease}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}
+.app{max-width:1440px;margin:0 auto;padding:24px clamp(14px,3vw,38px) 40px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.brandmark{width:44px;height:44px;border-radius:14px;background:var(--lime);color:#17210d;display:grid;place-items:center;font-size:26px;font-weight:900;box-shadow:0 8px 25px #c8f16925}.brandname{font-size:23px;font-weight:850;letter-spacing:-.8px}.brandname span{color:var(--lime)}.tagline{color:var(--muted);font-size:12px;margin-top:1px}.topright{display:flex;align-items:center;gap:9px}.statuspill,.chip{border:1px solid var(--line2);border-radius:999px;padding:7px 11px;font-size:11px;letter-spacing:.35px;color:#c4d0d6;white-space:nowrap}.statusdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);margin-right:7px;box-shadow:0 0 11px #c8f16980}.layout{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(330px,.82fr);gap:18px;align-items:start}.column{display:grid;gap:16px;min-width:0}.card{background:linear-gradient(160deg,#15222c,#111a22);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.cardhead{padding:17px 19px 13px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #26374499}.cardhead h2{margin:0;font-size:15px;letter-spacing:.1px}.eyebrow{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1.35px;font-weight:800}.cardbody{padding:17px 19px}.boardcard{padding:0}.boardtop{padding:17px 19px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}.boardtop h2{font-size:15px;margin:0}.turn{color:var(--lime);font-size:11px;font-weight:850;letter-spacing:1px}.boardarea{padding:9px clamp(8px,2vw,22px) 17px}.boardframe{width:min(100%,660px);margin:0 auto;position:relative;padding:0 0 0 0}.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:7px solid #30434b;border-radius:13px;overflow:hidden;box-shadow:0 12px 35px #0007;touch-action:manipulation}.sq{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;min-height:0;font-size:clamp(27px,6.9vw,68px);line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none}.light{background:var(--light);color:#202b2e}.dark{background:var(--dark);color:#172522}.piece{filter:drop-shadow(0 1px 1px #0004);transform:translateY(-1px)}.selected{box-shadow:inset 0 0 0 4px var(--lime)!important;z-index:1}.sq.target:after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:#172e2d78}.sq.capture:after{content:"";position:absolute;inset:4px;border:4px solid #1e3d3788;border-radius:50%}.coord{position:absolute;left:5px;top:3px;font:800 9px/1 system-ui;opacity:.62}.light .coord{color:#53625c}.dark .coord{color:#e6eddf}.boardcontrols{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:14px}.buttonrow{display:flex;gap:8px;flex-wrap:wrap}.btn{border-radius:10px;background:var(--lime);color:#16200d;padding:10px 14px;font-size:12px;font-weight:850}.btn:hover{background:#d5fa80}.btn.secondary{background:#263946;color:#e9f0f2;border:1px solid #354956}.btn.ghost{background:transparent;border:1px solid var(--line2);color:#c7d4db}.btn.tiny{padding:7px 10px;font-size:11px}.iconbtn{width:36px;height:36px;border-radius:10px;background:#223440;color:#e8eff0;border:1px solid #344957;font-size:16px}.hint{color:var(--muted);font-size:11px}.fenline{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:#8698a3;overflow-wrap:anywhere;margin-top:11px}.field,select,textarea{background:#0c151c;color:var(--text);border:1px solid #31434f;border-radius:10px;padding:10px 11px;outline:none;min-width:0;width:100%}.field:focus,select:focus,textarea:focus{border-color:#89b56c;box-shadow:0 0 0 3px #c8f16917}textarea{resize:vertical;min-height:92px;font:12px/1.5 ui-monospace,monospace}.label{color:#c3d0d6;font-size:11px;font-weight:750;display:block;margin-bottom:6px}.fieldrow{display:flex;gap:8px;align-items:center}.fieldrow>*{min-width:0}.metricrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#0c161d;border:1px solid #263742;border-radius:12px;padding:10px}.metric b{display:block;font-size:17px;color:var(--lime);letter-spacing:-.5px}.metric span{display:block;color:var(--muted);font-size:10px;margin-top:2px}.muted{color:var(--muted);font-size:11px;line-height:1.55}.status{min-height:18px;margin-top:9px;color:var(--muted);font-size:11px}.evalrow{display:grid;grid-template-columns:54px minmax(0,1fr) 36px;gap:9px;align-items:center;padding:10px 0;border-top:1px solid #293a45}.evalscore{color:var(--lime);font:800 13px ui-monospace,monospace}.move{font-size:12px;font-weight:850}.pv{font-size:10px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}.depth{font-size:10px;color:#80929d;text-align:right}.list{display:grid;gap:7px}.empty{color:#8b9ca7;font-size:11px;padding:12px;border:1px dashed #344753;border-radius:11px;text-align:center}.dbmove{display:grid;grid-template-columns:58px minmax(0,1fr) 50px;gap:8px;align-items:center;padding:9px 10px;border-radius:11px;background:#0c161d;border:1px solid #263844}.dbmove button{background:transparent;color:var(--lime);font-weight:850;text-align:left;padding:0}.dbstats{font-size:10px;color:var(--muted);text-align:right}.openingtitle{font-size:12px;font-weight:800;color:#e9f1e9;margin:0 0 9px}.historybox{max-height:140px;overflow:auto;display:flex;gap:6px;flex-wrap:wrap}.movechip{font-size:11px;padding:5px 7px;border-radius:7px;background:#0c161d;border:1px solid #283b47;color:#c3d0d6}.movechip strong{color:var(--lime);margin-right:4px}.camera{position:relative;width:100%;aspect-ratio:16/10;background:#05090c;border:1px solid #31424c;border-radius:14px;overflow:hidden}.camera video,.camera img{width:100%;height:100%;object-fit:cover;display:block}.camera video.mirror{transform:scaleX(-1)}.gridoverlay{position:absolute;inset:8%;pointer-events:none;border:1px solid #c8f169ba;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);opacity:.85}.gridoverlay i{border-right:1px solid #c8f16985;border-bottom:1px solid #c8f16985}.gridoverlay i:nth-child(8n){border-right:0}.gridoverlay i:nth-last-child(-n+8){border-bottom:0}.cameraempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#a9b7be;font-size:12px}.cameraempty b{display:block;color:#eef5f3;font-size:14px;margin-bottom:5px}.camcontrols{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.photo{display:block;width:100%;max-height:230px;object-fit:contain;background:#0a1116;border-radius:12px;margin-top:10px}.palette{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}.palette button{padding:8px 0;border-radius:8px;background:#253a45;color:white;font-size:22px}.palette button.active{outline:2px solid var(--lime);background:#405762}.editorboard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;border:4px solid #30434b;border-radius:9px;overflow:hidden}.editorboard .sq{font-size:clamp(22px,6vw,42px)}.historyscroll{max-height:120px;overflow:auto}.notice{background:#172a2d;border:1px solid #365144;border-radius:11px;padding:10px;color:#cbd8d4;font-size:11px;line-height:1.5}.notice strong{color:var(--lime)}.hidden{display:none!important}.divider{height:1px;background:#263945;margin:13px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.smalltitle{font-size:12px;font-weight:800;margin:0 0 8px}.outcome{display:flex;gap:8px;align-items:center}.outcome select{max-width:150px}.learningstat{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #283a45;font-size:11px}.learningstat b{color:var(--lime)}.footer{text-align:center;color:#6e818d;font-size:10px;padding:18px 0 0}
+@media(min-width:1000px){.boardarea{padding-left:30px;padding-right:30px}.sq{font-size:clamp(42px,4.5vw,69px)}}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr) minmax(280px,.85fr)}.app{padding-top:16px}}
+@media(max-width:720px){.app{padding:12px 11px 28px}.topbar{margin-bottom:13px}.layout{grid-template-columns:1fr;gap:13px}.column{gap:13px}.sidegrid{display:grid;grid-template-columns:1fr;gap:13px}.brandname{font-size:20px}.tagline{font-size:10px}.statuspill{font-size:9px;padding:6px 8px}.board{border-width:5px;border-radius:9px}.sq{font-size:clamp(31px,9.2vw,54px)}.card{border-radius:16px}.cardhead,.cardbody{padding-left:14px;padding-right:14px}.boardtop{padding:14px 14px 7px}.boardarea{padding:7px 9px 13px}.boardcontrols{margin-top:10px}.btn{padding:9px 11px}.metric b{font-size:15px}}
+@media(max-width:370px){.topright .statuspill{display:none}.brandmark{width:38px;height:38px}.sq{font-size:clamp(27px,8.8vw,35px)}.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<main class="wrap">
-  <header class="top"><h1>♟ BoardSense</h1><span class="pill" id="enginePill">ENGINE STARTING</span></header>
-  <p class="sub">Chess practice • position study • post-game review</p>
+<main class="app">
+<header class="topbar">
+ <div class="brand"><div class="brandmark">♞</div><div><div class="brandname">Board<span>Sense</span></div><div class="tagline">A smarter workspace for chess improvement</div></div></div>
+ <div class="topright"><span class="statuspill"><i class="statusdot"></i><span id="enginePill">ENGINE STARTING</span></span><span class="chip">v0.4 · STUDY MODE</span></div>
+</header>
 
-  <div class="board" id="board" aria-label="Chessboard"></div>
-
-  <section class="panel">
-    <div class="statusline"><span id="status">Preparing board…</span><span class="pill" id="turnPill">WHITE</span></div>
-    <div class="btns">
-      <button onclick="undoMove()">Undo</button>
-      <button class="secondary" onclick="newGame()">New game</button>
-      <button class="secondary" onclick="flipBoard()">Flip</button>
+<div class="layout">
+ <section class="column">
+  <section class="card boardcard">
+   <div class="boardtop"><div><div class="eyebrow">Analysis board</div><h2 id="boardTitle">Your position</h2></div><span class="turn" id="turnPill">WHITE TO MOVE</span></div>
+   <div class="boardarea">
+    <div class="boardframe"><div class="board" id="board" aria-label="Chessboard"></div></div>
+    <div class="boardcontrols">
+     <div class="buttonrow"><button class="btn secondary tiny" onclick="undoMove()">↶ Undo</button><button class="btn secondary tiny" onclick="redoMove()">↷ Redo</button><button class="btn secondary tiny" onclick="newGame()">＋ New game</button><button class="btn ghost tiny" onclick="flipBoard()">⇅ Flip</button></div>
+     <div class="buttonrow"><button class="iconbtn" title="Copy FEN" onclick="copyFen()">⌗</button><button class="iconbtn" title="Copy PGN" onclick="copyPGN()">⧉</button></div>
     </div>
-    <p class="muted" id="fenText"></p>
-    <div class="row"><b>Moves</b><button class="ghost small" onclick="copyPGN()">Copy PGN</button></div>
-    <div class="history" id="history">No moves yet.</div>
+    <div class="fenline" id="fenText"></div>
+   </div>
+   <div class="cardbody" style="padding-top:0">
+    <div class="eyebrow" style="margin-bottom:8px">Move history</div>
+    <div class="historybox" id="history"><span class="muted">No moves yet.</span></div>
+    <div class="status" id="status">Preparing board…</div>
+   </div>
   </section>
 
-  <section class="panel">
-    <div class="row"><h2>Engine analysis</h2><span class="pill">Stockfish 19 · on-device</span></div>
-    <p class="muted">Analyze the current position for practice and review. Engine work runs locally on your phone.</p>
-    <div class="row"><label for="depth">Search depth</label><select id="depth"><option value="10">10 · quick</option><option value="12" selected>12 · balanced</option><option value="15">15 · deeper</option><option value="18">18 · intensive</option></select></div>
-    <div class="btns"><button onclick="analyzePosition()">Analyze position</button><button class="secondary" onclick="stopAnalysis()">Stop</button></div>
-    <div class="status" id="analysisStatus">Engine is loading…</div>
-    <div id="analysisResults" class="muted">Run an analysis to see the top candidate moves and evaluation.</div>
-  </section>
-
-  <section class="panel">
-    <div class="row"><h2>Photo position setup</h2><span class="pill">Camera / gallery</span></div>
-    <p class="muted">Take or choose a photo of a physical board, then use the editor to enter the pieces. Automatic piece recognition is not included yet.</p>
-    <label for="boardPhoto"><button class="secondary">Choose board photo</button></label>
-    <input id="boardPhoto" type="file" accept="image/*" capture="environment" onchange="showPhoto(event)">
-    <img id="photoPreview" class="photo hidden" alt="Selected chessboard photo">
-    <div class="btns"><button onclick="openEditor()">Open position editor</button><button class="ghost" onclick="startEmptyEditor()">Start from empty</button></div>
+  <section class="card">
+   <div class="cardhead"><div><div class="eyebrow">Physical board scanner</div><h2>Live camera</h2></div><span class="chip">CAMERA PREVIEW</span></div>
+   <div class="cardbody">
+    <div class="camera" id="cameraStage">
+     <video id="cameraVideo" autoplay playsinline muted class="hidden"></video>
+     <img id="cameraStill" class="hidden" alt="Captured board photo">
+     <div class="gridoverlay hidden" id="cameraGrid"></div>
+     <div class="cameraempty" id="cameraEmpty"><div><b>See your physical board live</b>Start the rear camera and align the board inside the grid.</div></div>
+    </div>
+    <div class="camcontrols"><button class="btn" id="cameraStart" onclick="startCamera()">▶ Start camera</button><button class="btn secondary" onclick="captureBoard()">◉ Capture frame</button><button class="btn ghost" onclick="stopCamera()">Stop</button></div>
+    <div class="status" id="cameraStatus">Camera access is requested only when you tap Start camera.</div>
+    <p class="muted">The grid is an alignment aid. This version does not automatically identify pieces yet; capture a frame, then use the position editor below to enter the board accurately.</p>
+    <label class="label" for="boardPhoto" style="margin-top:12px">Or choose a board photo</label>
+    <input id="boardPhoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="showPhoto(event)">
+    <div class="buttonrow"><button class="btn secondary tiny" onclick="document.getElementById('boardPhoto').click()">Choose photo</button><button class="btn ghost tiny" onclick="openEditor()">Open position editor</button><button class="btn ghost tiny" onclick="startEmptyEditor()">Empty editor</button></div>
+    <img id="photoPreview" class="photo hidden" alt="Board reference photo">
     <div id="editor" class="hidden">
-      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
-      <div class="row"><b>Tap a piece, then tap a square</b><span class="muted">Set up the photo position</span></div>
-      <div class="palette" id="palette"></div>
-      <div class="editorboard" id="editorBoard"></div>
-      <div class="row" style="margin-top:10px"><label for="editTurn">Side to move</label><select id="editTurn"><option value="w">White</option><option value="b">Black</option></select></div>
-      <div class="btns"><button onclick="applyEditedPosition()">Use this position</button><button class="secondary" onclick="clearEditor()">Clear squares</button><button class="ghost" onclick="closeEditor()">Close</button></div>
-      <p class="muted">For a legal position, place exactly one king for each side. Castling and en-passant rights are set to none in this manual editor.</p>
+     <div class="divider"></div><div class="rowline"><b class="smalltitle">Position editor</b><span class="muted">Select a piece, then tap a square</span></div>
+     <div class="palette" id="palette"></div><div class="editorboard" id="editorBoard"></div>
+     <div class="fieldrow" style="margin-top:10px"><label class="label" for="editTurn" style="margin:0;white-space:nowrap">Side to move</label><select id="editTurn"><option value="w">White</option><option value="b">Black</option></select></div>
+     <div class="buttonrow" style="margin-top:10px"><button class="btn tiny" onclick="applyEditedPosition()">Use position</button><button class="btn secondary tiny" onclick="clearEditor()">Clear</button><button class="btn ghost tiny" onclick="closeEditor()">Close</button></div>
     </div>
-    <div class="row" style="margin-top:12px"><input id="fenInput" type="text" placeholder="Paste a FEN position" style="flex:1;min-width:0"><button class="secondary" onclick="loadFen()">Load FEN</button></div>
+    <div class="divider"></div>
+    <label class="label" for="fenInput">Load a FEN position</label>
+    <div class="fieldrow"><input class="field" id="fenInput" type="text" placeholder="Paste FEN here"><button class="btn secondary" onclick="loadFen()">Load</button></div>
+   </div>
   </section>
 
-  <section class="panel">
-    <div class="row"><h2>Voice coach</h2><span class="pill">Android voice</span></div>
-    <p class="muted">Ask BoardSense to read the position or use short commands. Voice commands are for controlling your practice and review session.</p>
-    <div class="btns"><button onclick="startVoice()">🎙 Speak</button><button class="secondary" onclick="readPosition()">Read position</button></div>
-    <div class="status" id="voiceStatus">Try: “analyze”, “undo”, “new game”, “flip board”, or “read position”.</div>
+  <section class="card">
+   <div class="cardhead"><div><div class="eyebrow">Import & review</div><h2>Bring in a completed game</h2></div><span class="chip">PGN</span></div>
+   <div class="cardbody">
+    <p class="muted" style="margin-top:0">Paste a PGN from a finished practice game or import a PGN file. BoardSense can then review your moves and save recurring patterns to your personal training profile.</p>
+    <textarea id="pgnInput" placeholder='[Event "Practice"]&#10;1. e4 e5 2. Nf3 Nc6 ...'></textarea>
+    <input id="pgnFile" type="file" accept=".pgn,.txt,text/plain" class="hidden" onchange="readPgnFile(event)">
+    <div class="fieldrow" style="margin-top:9px;flex-wrap:wrap"><button class="btn secondary tiny" onclick="document.getElementById('pgnFile').click()">Choose PGN file</button><button class="btn tiny" onclick="importPGN()">Load game</button><button class="btn ghost tiny" onclick="exportPGN()">Export current PGN</button></div>
+    <div class="fieldrow" style="margin-top:12px"><label class="label" for="gameOutcome" style="margin:0;white-space:nowrap">Game result</label><select id="gameOutcome"><option value="loss">I lost</option><option value="draw">Draw</option><option value="win">I won</option><option value="unknown">Not set</option></select><label class="label" for="reviewColor" style="margin:0 0 0 5px;white-space:nowrap">Review</label><select id="reviewColor"><option value="w">White</option><option value="b">Black</option><option value="both">Both</option></select></div>
+    <div class="buttonrow" style="margin-top:10px"><button class="btn" onclick="reviewGame()">✦ Review & learn</button><button class="btn secondary" onclick="stopReview()">Stop review</button></div>
+    <div class="status" id="reviewStatus">Load a completed game to review it.</div>
+    <div id="reviewResults" class="list"></div>
+   </div>
   </section>
-  <p class="muted" style="text-align:center;margin:18px 0 4px">BoardSense · Built for learning and reviewing chess</p>
+ </section>
+
+ <aside class="column sidegrid">
+  <section class="card">
+   <div class="cardhead"><div><div class="eyebrow">Engine insight</div><h2>Stockfish analysis</h2></div><span class="chip">LOCAL ENGINE</span></div>
+   <div class="cardbody">
+    <p class="muted" style="margin-top:0">Deep position analysis stays on your phone. The online opening database is a separate optional source.</p>
+    <div class="fieldrow"><label class="label" for="depth" style="margin:0;white-space:nowrap">Depth</label><select id="depth"><option value="9">9 · quick</option><option value="12" selected>12 · balanced</option><option value="15">15 · deep</option><option value="18">18 · intensive</option></select></div>
+    <div class="buttonrow" style="margin-top:10px"><button class="btn" onclick="analyzePosition()">Analyze position</button><button class="btn secondary" onclick="stopAnalysis()">Stop</button></div>
+    <div class="status" id="analysisStatus">Engine is loading…</div><div id="analysisResults" class="list"><div class="empty">Run an analysis to see candidate moves.</div></div>
+   </div>
+  </section>
+
+  <section class="card">
+   <div class="cardhead"><div><div class="eyebrow">Game database</div><h2>Opening Explorer</h2></div><span class="chip">ONLINE</span></div>
+   <div class="cardbody">
+    <p class="muted" style="margin-top:0">Look up how strong over-the-board players handled this exact position. Displays master-game move counts and outcomes.</p>
+    <button class="btn" style="width:100%" onclick="lookupOpening()">⌕ Explore this position</button>
+    <div class="status" id="openingStatus">Ready to query the Lichess Masters database.</div>
+    <div id="openingResults" class="list"><div class="empty">The explorer will show popular moves, game counts and the opening name.</div></div>
+    <div class="muted" style="margin-top:10px">Source: Lichess Masters games · 1952 onward. Requires an internet connection.</div>
+   </div>
+  </section>
+
+  <section class="card">
+   <div class="cardhead"><div><div class="eyebrow">Personal improvement</div><h2>Learning profile</h2></div><span class="chip">ON THIS DEVICE</span></div>
+   <div class="cardbody">
+    <div class="metricrow"><div class="metric"><b id="gamesCount">0</b><span>Games reviewed</span></div><div class="metric"><b id="lossCount">0</b><span>Losses logged</span></div><div class="metric"><b id="mistakeCount">0</b><span>Key mistakes</span></div></div>
+    <div id="learningSummary" style="margin-top:11px"><div class="empty">Review completed games to reveal recurring patterns.</div></div>
+    <div class="buttonrow" style="margin-top:11px"><button class="btn secondary tiny" onclick="showTrainingPlan()">Build practice focus</button><button class="btn ghost tiny" onclick="clearLearningData()">Reset profile</button></div>
+    <p class="muted" style="margin-bottom:0;margin-top:10px">This is adaptive analysis, not neural-network retraining: your reviewed games and engine-detected mistakes build a private on-device history used to identify repeat weaknesses.</p>
+   </div>
+  </section>
+
+  <section class="card">
+   <div class="cardhead"><div><div class="eyebrow">Hands-free controls</div><h2>Voice coach</h2></div><span class="chip">ANDROID</span></div>
+   <div class="cardbody">
+    <div class="buttonrow"><button class="btn" onclick="startVoice()">🎙 Speak</button><button class="btn secondary" onclick="readPosition()">Read position</button></div>
+    <div class="status" id="voiceStatus">Try: “analyze”, “undo”, “new game”, “flip board” or “read position”.</div>
+   </div>
+  </section>
+ </aside>
+</div>
+<div class="footer">BoardSense · Built for deliberate practice, position study and post-game improvement</div>
 </main>
 
 <script>
 const PIECES={wp:"♙",wn:"♘",wb:"♗",wr:"♖",wq:"♕",wk:"♔",bp:"♟",bn:"♞",bb:"♝",br:"♜",bq:"♛",bk:"♚"};
-let game=null, selected=null, flipped=false, engine=null, engineReady=false, pendingAnalysis=false, analysisTurn="w";
-let editMap={}, selectedEditPiece={color:"w",type:"p"}, photoUrl=null;
 const files=["a","b","c","d","e","f","g","h"];
+const PROFILE_KEY="boardsense.profile.v1",OPENING_CACHE_KEY="boardsense.openings.v1";
+let game=null,selected=null,flipped=false,engine=null,engineReady=false,pendingAnalysis=false,analysisTurn="w";
+let editMap={},selectedEditPiece={color:"w",type:"p"},photoUrl=null,cameraStream=null;
+let undoStack=[],redoStack=[],reviewState=null,openingController=null;
+let learningProfile=loadProfile();
 
 function boot(){
-  if(typeof Chess!=="function"){document.getElementById("status").textContent="Chess rules library did not load. Rebuild the APK from GitHub Actions.";return}
-  game=new Chess(); drawBoard(); drawHistory(); initEngine(); buildPalette();
+ if(typeof Chess!=="function"){setText("status","Chess rules library did not load. Rebuild the APK from GitHub Actions.");return}
+ game=new Chess();drawBoard();drawHistory();initEngine();buildPalette();renderLearningProfile();
 }
-function getLegalTargets(square){
-  try{return game.moves({square:square,verbose:true}).map(m=>m.to)}catch(e){return []}
-}
+function setText(id,value){const el=document.getElementById(id);if(el)el.textContent=value;}
+function setHtml(id,value){const el=document.getElementById(id);if(el)el.innerHTML=value;}
+function getLegalTargets(square){try{return game.moves({square:square,verbose:true}).map(m=>m.to)}catch(e){return []}}
 function drawBoard(){
-  const root=document.getElementById("board");root.innerHTML="";
-  const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
-  const viewFiles=flipped?files.slice().reverse():files;
-  const targets=selected?getLegalTargets(selected):[];
-  ranks.forEach((rank,ri)=>viewFiles.forEach((file,fi)=>{
-    const sq=file+rank,p=game.get(sq),el=document.createElement("div");
-    el.className="sq "+(((ri+fi)%2)?"dark":"light")+(selected===sq?" selected":"")+(targets.includes(sq)?" "+(p?"capture":"target"):"");
-    el.textContent=p?PIECES[p.color+p.type]:"";el.setAttribute("aria-label",sq);el.onclick=()=>tapSquare(sq);root.appendChild(el);
-  }));
-  const side=game.turn()==="w"?"White":"Black";
-  document.getElementById("turnPill").textContent=side.toUpperCase();
-  let label=game.in_checkmate()?"Checkmate":game.in_stalemate()?"Stalemate":game.in_threefold_repetition()?"Threefold repetition":game.in_draw()?"Draw":game.in_check()?side+" is in check":side+" to move";
-  document.getElementById("status").textContent=label;
-  document.getElementById("fenText").textContent=game.fen();
+ const root=document.getElementById("board");root.innerHTML="";
+ const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1],viewFiles=flipped?files.slice().reverse():files,targets=selected?getLegalTargets(selected):[];
+ ranks.forEach((rank,ri)=>viewFiles.forEach((file,fi)=>{
+  const sq=file+rank,p=game.get(sq),el=document.createElement("div");
+  el.className="sq "+(((ri+fi)%2)?"dark":"light")+(selected===sq?" selected":"")+(targets.includes(sq)?" "+(p?"capture":"target"):"");
+  if(p){const piece=document.createElement("span");piece.className="piece";piece.textContent=PIECES[p.color+p.type];el.appendChild(piece);}
+  if(fi===0||ri===7){const coord=document.createElement("span");coord.className="coord";coord.textContent=fi===0&&ri===7?sq:fi===0?rank:file;el.appendChild(coord);}
+  el.setAttribute("aria-label",sq);el.onclick=()=>tapSquare(sq);root.appendChild(el);
+ }));
+ const side=game.turn()==="w"?"White":"Black";setText("turnPill",side.toUpperCase()+" TO MOVE");
+ const label=game.in_checkmate()?"Checkmate":game.in_stalemate()?"Stalemate":game.in_threefold_repetition()?"Threefold repetition":game.in_draw()?"Draw":game.in_check()?side+" is in check":side+" to move";
+ setText("status",label);setText("fenText",game.fen());
 }
 function tapSquare(sq){
-  if(!selected){const p=game.get(sq);if(p&&p.color===game.turn())selected=sq;}
-  else{
-    const move=game.move({from:selected,to:sq,promotion:"q"});
-    if(!move){const p=game.get(sq);selected=(p&&p.color===game.turn())?sq:null;}else{selected=null;clearAnalysis();}
-  }
-  drawBoard();drawHistory();
+ if(!selected){const p=game.get(sq);if(p&&p.color===game.turn())selected=sq;}
+ else{const move=game.move({from:selected,to:sq,promotion:"q"});if(!move){const p=game.get(sq);selected=(p&&p.color===game.turn())?sq:null;}else{undoStack.push(moveToUci(move));redoStack=[];selected=null;clearAnalysis();}}
+ drawBoard();drawHistory();
 }
-function undoMove(){if(game&&game.undo()){selected=null;drawBoard();drawHistory();clearAnalysis();}}
-function newGame(){game.reset();selected=null;drawBoard();drawHistory();clearAnalysis();}
+function moveToUci(m){return m.from+m.to+(m.promotion||"");}
+function replayFromMoves(moves){const g=new Chess();for(const u of moves){const from=u.slice(0,2),to=u.slice(2,4),promotion=u[4]||"q";const m=g.move({from:from,to:to,promotion:promotion});if(!m)break;}return g;}
+function syncUndo(){undoStack=game.history({verbose:true}).map(moveToUci);redoStack=[];}
+function undoMove(){if(reviewState){setText("voiceStatus","Stop the review before changing the board.");return;}if(game&&game.undo()){redoStack.push(moveToUci(game.history({verbose:true}).slice(-1)[0]||{from:"a1",to:"a1"}));selected=null;drawBoard();drawHistory();clearAnalysis();}}
+function redoMove(){if(!redoStack.length)return;const u=redoStack.pop(),m=game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||"q"});if(m){selected=null;drawBoard();drawHistory();clearAnalysis();}}
+function newGame(){stopAnalysis();game.reset();selected=null;undoStack=[];redoStack=[];setText("boardTitle","New practice game");drawBoard();drawHistory();clearAnalysis();}
 function flipBoard(){flipped=!flipped;drawBoard();}
 function drawHistory(){
-  const moves=game.history();document.getElementById("history").textContent=moves.length?moves.map((m,i)=>(i%2===0?((i/2+1)+". "):"")+m).join("  "):"No moves yet.";
-}
-function copyPGN(){copyText(game.pgn(),"PGN copied.");}
-function copyText(text,msg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>setVoice(msg)).catch(()=>setVoice("Copy was blocked by Android."));}else{setVoice("Clipboard is unavailable in this view.");}}
-
-function initEngine(){
-  try{
-    engine=new Worker("engine/stockfish-19-lite-single.js");
-    engine.onmessage=function(ev){handleEngineLine(String(ev.data||""));};
-    engine.onerror=function(){document.getElementById("enginePill").textContent="ENGINE ERROR";document.getElementById("analysisStatus").textContent="Could not start Stockfish. Rebuild the app to include the engine files.";};
-    document.getElementById("enginePill").textContent="ENGINE CONNECTING";
-    engine.postMessage("uci");
-  }catch(e){
-    document.getElementById("enginePill").textContent="ENGINE UNAVAILABLE";
-    document.getElementById("analysisStatus").textContent="Engine worker could not start: "+e.message;
-  }
-}
-function handleEngineLine(line){
-  if(line.indexOf("uciok")>=0){engine.postMessage("setoption name MultiPV value 3");engine.postMessage("isready");return;}
-  if(line.indexOf("readyok")>=0){engineReady=true;document.getElementById("enginePill").textContent="ENGINE READY";document.getElementById("analysisStatus").textContent="Stockfish is ready for local analysis.";if(pendingAnalysis)runEngineSearch();return;}
-  if(line.indexOf("info ")===0){renderEngineInfo(line);return;}
-  if(line.indexOf("bestmove ")===0){
-    const m=line.match(/bestmove ([a-h][1-8][a-h][1-8][qrbn]?)/);
-    if(m){const san=uciLineToSan(game.fen(),m[1]);document.getElementById("analysisStatus").textContent="Search complete · best move: "+(san||m[1]);}
-  }
-}
-function analyzePosition(){
-  if(!engine){initEngine();pendingAnalysis=true;document.getElementById("analysisStatus").textContent="Starting engine…";return;}
-  pendingAnalysis=true;analysisTurn=game.turn();document.getElementById("analysisResults").innerHTML="";
-  document.getElementById("analysisStatus").textContent="Preparing analysis…";
-  if(engineReady)runEngineSearch();
-}
-function runEngineSearch(){
-  if(!engine||!engineReady||!pendingAnalysis)return;
-  pendingAnalysis=false;engine.postMessage("stop");
-  analysisTurn=game.turn();
-  document.getElementById("analysisStatus").textContent="Analyzing current position…";
-  document.getElementById("analysisResults").innerHTML="";
-  engine.postMessage("position fen "+game.fen());
-  engine.postMessage("go depth "+document.getElementById("depth").value);
-}
-function stopAnalysis(){pendingAnalysis=false;if(engine&&engineReady)engine.postMessage("stop");document.getElementById("analysisStatus").textContent="Analysis stopped.";}
-function clearAnalysis(){if(engine&&engineReady)engine.postMessage("stop");document.getElementById("analysisResults").innerHTML="Run an analysis to see candidate moves.";document.getElementById("analysisStatus").textContent="Position changed. Run analysis again.";pendingAnalysis=false;}
-function uciLineToSan(fen,uciLine){
-  try{const temp=new Chess(fen),tokens=uciLine.match(/[a-h][1-8][a-h][1-8][qrbn]?/g)||[],sans=[];
-    tokens.forEach(t=>{const m=temp.move({from:t.slice(0,2),to:t.slice(2,4),promotion:t[4]||"q"});if(m)sans.push(m.san);});
-    return sans.join(" ");
-  }catch(e){return uciLine;}
-}
-function renderEngineInfo(line){
-  const depthMatch=line.match(/\bdepth (\d+)/),mpMatch=line.match(/\bmultipv (\d+)/),scoreMatch=line.match(/\bscore (cp|mate) (-?\d+)/),pvMatch=line.match(/\bpv (.+)$/);
-  if(!depthMatch||!scoreMatch||!pvMatch)return;
-  const multi=mpMatch?Number(mpMatch[1]):1,kind=scoreMatch[1],raw=Number(scoreMatch[2]);
-  const whiteScore=analysisTurn==="w"?raw:-raw;
-  const score=kind==="mate"?(whiteScore>0?"M"+Math.abs(whiteScore):"−M"+Math.abs(whiteScore)):(whiteScore/100>=0?"+":"")+(whiteScore/100).toFixed(2);
-  const san=uciLineToSan(game.fen(),pvMatch[1]);
-  const first=san.split(" ")[0]||"—";
-  let el=document.getElementById("pv-"+multi);
-  if(!el){el=document.createElement("div");el.className="evalrow";el.id="pv-"+multi;document.getElementById("analysisResults").appendChild(el);}
-  el.innerHTML='<span class="evalscore">'+escapeHtml(score)+'</span><span style="flex:1"><span class="move">'+escapeHtml(first)+'</span><div class="pv">'+escapeHtml(san)+'</div></span><span class="muted">d'+depthMatch[1]+'</span>';
-  document.getElementById("analysisStatus").textContent="Searching · depth "+depthMatch[1]+" · top 3 lines";
+ const root=document.getElementById("history");root.innerHTML="";const moves=game.history();
+ if(!moves.length){root.innerHTML='<span class="muted">No moves yet.</span>';return;}
+ moves.forEach((m,i)=>{const span=document.createElement("span");span.className="movechip";span.innerHTML=(i%2===0?'<strong>'+Math.floor(i/2+1)+'.</strong>':"")+escapeHtml(m);root.appendChild(span);});
+ root.scrollTop=root.scrollHeight;
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function copyText(text,msg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>setText("voiceStatus",msg)).catch(()=>setText("voiceStatus","Clipboard access was blocked."));}else{setText("voiceStatus","Clipboard is unavailable in this view.");}}
+function copyPGN(){copyText(game.pgn(),"PGN copied.");}
+function copyFen(){copyText(game.fen(),"FEN copied.");}
+function exportPGN(){setText("voiceStatus","Current PGN copied.");copyPGN();}
+
+function initEngine(){
+ try{
+  engine=new Worker("engine/stockfish-19-lite-single.js");engine.onmessage=function(ev){handleEngineLine(String(ev.data||""));};
+  engine.onerror=function(){setText("enginePill","ENGINE ERROR");setText("analysisStatus","Could not start Stockfish. Rebuild the APK to include the engine files.");};
+  setText("enginePill","ENGINE CONNECTING");engine.postMessage("uci");
+ }catch(e){setText("enginePill","ENGINE UNAVAILABLE");setText("analysisStatus","Engine worker could not start: "+e.message);}
+}
+function handleEngineLine(line){
+ if(line.indexOf("uciok")>=0){engine.postMessage("setoption name MultiPV value 3");engine.postMessage("isready");return;}
+ if(line.indexOf("readyok")>=0){engineReady=true;setText("enginePill","ENGINE READY");setText("analysisStatus","Stockfish is ready.");if(pendingAnalysis)runEngineSearch();return;}
+ if(reviewState){
+  if(line.indexOf("info ")===0){captureReviewInfo(line);return;}
+  if(line.indexOf("bestmove ")===0){finishReviewSearch(line);return;}
+ }
+ if(line.indexOf("info ")===0){renderEngineInfo(line);return;}
+ if(line.indexOf("bestmove ")===0){
+  const m=line.match(/bestmove ([a-h][1-8][a-h][1-8][qrbn]?)/);
+  if(m){const san=uciLineToSan(game.fen(),m[1]);setText("analysisStatus","Search complete · best move: "+(san||m[1]));}
+ }
+}
+function analyzePosition(){
+ if(reviewState){setText("analysisStatus","Wait for the game review to finish or stop it first.");return;}
+ if(!engine){initEngine();pendingAnalysis=true;setText("analysisStatus","Starting engine…");return;}
+ pendingAnalysis=true;analysisTurn=game.turn();setHtml("analysisResults","");
+ if(engineReady)runEngineSearch();
+}
+function runEngineSearch(){
+ if(!engine||!engineReady||!pendingAnalysis)return;
+ pendingAnalysis=false;engine.postMessage("stop");analysisTurn=game.turn();
+ setText("analysisStatus","Analyzing current position…");setHtml("analysisResults","");
+ engine.postMessage("position fen "+game.fen());engine.postMessage("go depth "+document.getElementById("depth").value);
+}
+function stopAnalysis(){pendingAnalysis=false;if(engine&&engineReady)engine.postMessage("stop");setText("analysisStatus","Analysis stopped.");}
+function clearAnalysis(){if(engine&&engineReady&&!reviewState)engine.postMessage("stop");setHtml("analysisResults",'<div class="empty">Position changed. Run analysis again.</div>');setText("analysisStatus","Position changed. Run analysis again.");pendingAnalysis=false;}
+function uciLineToSan(fen,uciLine){
+ try{const temp=new Chess(fen),tokens=uciLine.match(/[a-h][1-8][a-h][1-8][qrbn]?/g)||[],sans=[];tokens.forEach(t=>{const m=temp.move({from:t.slice(0,2),to:t.slice(2,4),promotion:t[4]||"q"});if(m)sans.push(m.san);});return sans.join(" ");}catch(e){return uciLine;}
+}
+function renderEngineInfo(line){
+ const depthMatch=line.match(/\bdepth (\d+)/),mpMatch=line.match(/\bmultipv (\d+)/),scoreMatch=line.match(/\bscore (cp|mate) (-?\d+)/),pvMatch=line.match(/\bpv (.+)$/);
+ if(!depthMatch||!scoreMatch||!pvMatch)return;
+ const multi=mpMatch?Number(mpMatch[1]):1;if(multi>3)return;
+ const raw=Number(scoreMatch[2]),whiteScore=analysisTurn==="w"?raw:-raw,score=scoreMatch[1]==="mate"?(whiteScore>0?"M"+Math.abs(whiteScore):"−M"+Math.abs(whiteScore)):(whiteScore/100>=0?"+":"")+(whiteScore/100).toFixed(2);
+ const san=uciLineToSan(game.fen(),pvMatch[1]),first=san.split(" ")[0]||"—";
+ let el=document.getElementById("pv-"+multi);if(!el){el=document.createElement("div");el.className="evalrow";el.id="pv-"+multi;document.getElementById("analysisResults").appendChild(el);}
+ el.innerHTML='<span class="evalscore">'+escapeHtml(score)+'</span><span><span class="move">'+escapeHtml(first)+'</span><div class="pv">'+escapeHtml(san)+'</div></span><span class="depth">d'+depthMatch[1]+'</span>';
+ setText("analysisStatus","Searching · depth "+depthMatch[1]+" · top candidate lines");
+}
+
+async function lookupOpening(){
+ if(openingController)openingController.abort();
+ const fen=game.fen();setText("openingStatus","Querying the online Masters database…");setHtml("openingResults",'<div class="empty">Fetching master-game statistics…</div>');
+ const cache=loadOpeningCache(),cached=cache[fen];
+ if(cached&&Date.now()-cached.time<30*24*60*60*1000){renderOpening(cached.data,"Cached result · ");return;}
+ openingController=new AbortController();
+ try{
+  const url="https://explorer.lichess.ovh/masters?fen="+encodeURIComponent(fen)+"&moves=10&topGames=0";
+  const response=await fetch(url,{signal:openingController.signal,headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Database response "+response.status);
+  const data=await response.json();cache[fen]={time:Date.now(),data:data};localStorage.setItem(OPENING_CACHE_KEY,JSON.stringify(cache));renderOpening(data,"Live result · ");
+ }catch(e){if(e.name==="AbortError")return;setText("openingStatus","Could not reach the database. Check your internet connection and try again.");setHtml("openingResults",'<div class="empty">Online data is unavailable right now. The local engine still works.</div>');}
+}
+function loadOpeningCache(){try{return JSON.parse(localStorage.getItem(OPENING_CACHE_KEY)||"{}");}catch(e){return {};}}
+function renderOpening(data,prefix){
+ const opening=data.opening?data.opening.name+(data.opening.eco?" · "+data.opening.eco:""):"Position explorer";
+ const w=Number(data.white||0),d=Number(data.draws||0),b=Number(data.black||0),total=w+d+b;
+ setText("openingStatus",prefix+opening+" · "+total.toLocaleString()+" master games");
+ let html='<div class="metricrow"><div class="metric"><b>'+w.toLocaleString()+'</b><span>White wins</span></div><div class="metric"><b>'+d.toLocaleString()+'</b><span>Draws</span></div><div class="metric"><b>'+b.toLocaleString()+'</b><span>Black wins</span></div></div>';
+ if(data.moves&&data.moves.length){
+  html+='<div class="openingtitle" style="margin-top:12px">Most-played continuations</div>';
+  data.moves.slice(0,10).forEach(m=>{
+   const n=Number(m.white||0)+Number(m.draws||0)+Number(m.black||0),pct=n?Math.round((Number(m.white||0)+Number(m.draws||0)*.5)/n*100):0;
+   html+='<div class="dbmove"><button onclick="playDatabaseMove(\''+escapeHtml(m.uci||"")+'\')">'+escapeHtml(m.san||m.uci||"Move")+'</button><span class="muted">'+n.toLocaleString()+' games</span><span class="dbstats">'+pct+'% W score</span></div>';
+  });
+ }else{html+='<div class="empty" style="margin-top:8px">No master continuations recorded for this exact position.</div>';}
+ setHtml("openingResults",html);
+}
+function playDatabaseMove(uci){
+ if(!uci||uci.length<4)return;
+ const m=game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});
+ if(m){selected=null;drawBoard();drawHistory();clearAnalysis();setText("openingStatus","Played explorer move "+m.san+".");}
+ else setText("openingStatus","That database move is not legal in the current position.");
+}
 
 function showPhoto(ev){
-  const file=ev.target.files&&ev.target.files[0];if(!file)return;
-  if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(file);
-  const img=document.getElementById("photoPreview");img.src=photoUrl;img.classList.remove("hidden");
-  document.getElementById("voiceStatus").textContent="Board photo ready. Open the editor and match the pieces square by square.";
+ const file=ev.target.files&&ev.target.files[0];if(!file)return;
+ if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(file);
+ const img=document.getElementById("photoPreview");img.src=photoUrl;img.classList.remove("hidden");setText("cameraStatus","Photo loaded as a visual reference. Open the editor to enter the pieces.");
 }
-function openEditor(){editMap={};const b=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p)editMap[files[c]+(8-r)]={color:p.color,type:p.type};}document.getElementById("editTurn").value=game.turn();document.getElementById("editor").classList.remove("hidden");drawEditor();}
+async function startCamera(){
+ const video=document.getElementById("cameraVideo");
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setText("cameraStatus","Live camera is not supported by this Android WebView. Use Choose photo instead.");return;}
+ try{
+  setText("cameraStatus","Requesting camera permission…");
+  cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
+  video.srcObject=cameraStream;video.classList.remove("hidden");document.getElementById("cameraEmpty").classList.add("hidden");document.getElementById("cameraStill").classList.add("hidden");document.getElementById("cameraGrid").classList.remove("hidden");
+  await video.play();setText("cameraStatus","Live rear-camera preview is active. Fit the whole chessboard inside the grid.");setText("cameraStart","Camera active");
+ }catch(e){setText("cameraStatus","Camera could not start: "+(e.message||"permission denied")+". You can still choose a photo.");}
+}
+function stopCamera(){
+ if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+ const v=document.getElementById("cameraVideo");v.pause();v.srcObject=null;v.classList.add("hidden");document.getElementById("cameraGrid").classList.add("hidden");
+ if(document.getElementById("cameraStill").classList.contains("hidden"))document.getElementById("cameraEmpty").classList.remove("hidden");
+ setText("cameraStart","▶ Start camera");setText("cameraStatus","Camera stopped.");
+}
+function captureBoard(){
+ const v=document.getElementById("cameraVideo");
+ if(!cameraStream||!v.videoWidth){setText("cameraStatus","Start the live camera first, then capture a frame.");return;}
+ const c=document.createElement("canvas"),scale=Math.min(1,1600/v.videoWidth);c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+ const img=document.getElementById("cameraStill");img.src=c.toDataURL("image/jpeg",.88);img.classList.remove("hidden");setText("cameraStatus","Frame captured. Use it as a visual reference while placing pieces in the position editor.");
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&cameraStream)stopCamera();});
+function openEditor(){
+ editMap={};const b=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p)editMap[files[c]+(8-r)]={color:p.color,type:p.type};}
+ document.getElementById("editTurn").value=game.turn();document.getElementById("editor").classList.remove("hidden");drawEditor();
+}
 function startEmptyEditor(){editMap={};document.getElementById("editTurn").value="w";document.getElementById("editor").classList.remove("hidden");drawEditor();}
 function closeEditor(){document.getElementById("editor").classList.add("hidden");}
 function buildPalette(){
-  const root=document.getElementById("palette");root.innerHTML="";
-  [["w","k"],["w","q"],["w","r"],["w","b"],["w","n"],["w","p"],["b","k"],["b","q"],["b","r"],["b","b"],["b","n"],["b","p"]].forEach(x=>{
-    const btn=document.createElement("button");btn.textContent=PIECES[x[0]+x[1]];btn.className=(selectedEditPiece.color===x[0]&&selectedEditPiece.type===x[1])?"active":"";
-    btn.onclick=()=>{selectedEditPiece={color:x[0],type:x[1]};buildPalette();};root.appendChild(btn);
-  });
-  const eraser=document.createElement("button");eraser.textContent="⌫";eraser.className=selectedEditPiece.type==="clear"?"active":"";eraser.onclick=()=>{selectedEditPiece={color:"w",type:"clear"};buildPalette();};root.appendChild(eraser);
+ const root=document.getElementById("palette");root.innerHTML="";
+ [["w","k"],["w","q"],["w","r"],["w","b"],["w","n"],["w","p"],["b","k"],["b","q"],["b","r"],["b","b"],["b","n"],["b","p"]].forEach(x=>{
+  const btn=document.createElement("button");btn.textContent=PIECES[x[0]+x[1]];btn.className=(selectedEditPiece.color===x[0]&&selectedEditPiece.type===x[1])?"active":"";
+  btn.onclick=()=>{selectedEditPiece={color:x[0],type:x[1]};buildPalette();};root.appendChild(btn);
+ });
+ const eraser=document.createElement("button");eraser.textContent="⌫";eraser.className=selectedEditPiece.type==="clear"?"active":"";eraser.onclick=()=>{selectedEditPiece={color:"w",type:"clear"};buildPalette();};root.appendChild(eraser);
 }
 function drawEditor(){
-  const root=document.getElementById("editorBoard");root.innerHTML="";
-  for(let r=8;r>=1;r--)for(let c=0;c<8;c++){
-    const sq=files[c]+r,p=editMap[sq],el=document.createElement("div");el.className="sq "+(((8-r+c)%2)?"dark":"light");el.textContent=p?PIECES[p.color+p.type]:"";
-    el.onclick=()=>{if(selectedEditPiece.type==="clear")delete editMap[sq];else editMap[sq]={color:selectedEditPiece.color,type:selectedEditPiece.type};drawEditor();};root.appendChild(el);
-  }
+ const root=document.getElementById("editorBoard");root.innerHTML="";
+ for(let r=8;r>=1;r--)for(let c=0;c<8;c++){
+  const sq=files[c]+r,p=editMap[sq],el=document.createElement("div");el.className="sq "+(((8-r+c)%2)?"dark":"light");el.textContent=p?PIECES[p.color+p.type]:"";
+  el.onclick=()=>{if(selectedEditPiece.type==="clear")delete editMap[sq];else editMap[sq]={color:selectedEditPiece.color,type:selectedEditPiece.type};drawEditor();};root.appendChild(el);
+ }
 }
 function clearEditor(){editMap={};drawEditor();}
 function buildFenFromEditor(){
-  let rows=[];
-  for(let rank=8;rank>=1;rank--){let row="",empty=0;for(const file of files){const p=editMap[file+rank];if(!p){empty++;continue;}if(empty){row+=empty;empty=0;}row+=p.color==="w"?p.type.toUpperCase():p.type;}if(empty)row+=empty;rows.push(row);}
-  return rows.join("/")+" "+document.getElementById("editTurn").value+" - - 0 1";
+ let rows=[];for(let rank=8;rank>=1;rank--){let row="",empty=0;for(const file of files){const p=editMap[file+rank];if(!p){empty++;continue;}if(empty){row+=empty;empty=0;}row+=p.color==="w"?p.type.toUpperCase():p.type;}if(empty)row+=empty;rows.push(row);}
+ return rows.join("/")+" "+document.getElementById("editTurn").value+" - - 0 1";
 }
 function applyEditedPosition(){
-  const whiteKings=Object.values(editMap).filter(p=>p.color==="w"&&p.type==="k").length;
-  const blackKings=Object.values(editMap).filter(p=>p.color==="b"&&p.type==="k").length;
-  if(whiteKings!==1||blackKings!==1){setVoice("Place exactly one white king and one black king before applying.");return;}
-  for(const sq in editMap){if(editMap[sq].type==="p"&&(sq[1]==="1"||sq[1]==="8")){setVoice("Pawns cannot start on the first or eighth rank.");return;}}
-  try{const ok=game.load(buildFenFromEditor());if(!ok){setVoice("That arrangement is not a valid FEN position.");return;}selected=null;closeEditor();drawBoard();drawHistory();clearAnalysis();setVoice("Position loaded. You can now analyze it.");}
-  catch(e){setVoice("Could not load that position: "+e.message);}
+ const values=Object.values(editMap),wk=values.filter(p=>p.color==="w"&&p.type==="k").length,bk=values.filter(p=>p.color==="b"&&p.type==="k").length;
+ if(wk!==1||bk!==1){setText("voiceStatus","Place exactly one white king and one black king.");return;}
+ for(const sq in editMap)if(editMap[sq].type==="p"&&(sq[1]==="1"||sq[1]==="8")){setText("voiceStatus","Pawns cannot start on the first or eighth rank.");return;}
+ try{if(!game.load(buildFenFromEditor())){setText("voiceStatus","That arrangement is not a valid FEN position.");return;}selected=null;syncUndo();closeEditor();drawBoard();drawHistory();clearAnalysis();setText("voiceStatus","Position loaded. Ready to analyze.");}
+ catch(e){setText("voiceStatus","Could not load that position: "+e.message);}
 }
 function loadFen(){
-  const fen=document.getElementById("fenInput").value.trim();if(!fen){setVoice("Paste a FEN string first.");return;}
-  try{const ok=game.load(fen);if(!ok){setVoice("That FEN string is invalid.");return;}selected=null;drawBoard();drawHistory();clearAnalysis();setVoice("FEN position loaded.");}
-  catch(e){setVoice("Invalid FEN: "+e.message);}
+ const fen=document.getElementById("fenInput").value.trim();if(!fen){setText("voiceStatus","Paste a FEN string first.");return;}
+ try{if(!game.load(fen)){setText("voiceStatus","That FEN string is invalid.");return;}selected=null;syncUndo();drawBoard();drawHistory();clearAnalysis();setText("voiceStatus","FEN position loaded.");}
+ catch(e){setText("voiceStatus","Invalid FEN: "+e.message);}
+}
+function readPgnFile(ev){
+ const f=ev.target.files&&ev.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{document.getElementById("pgnInput").value=String(reader.result||"");setText("reviewStatus","PGN file loaded. Tap Load game.");};reader.readAsText(f);
+}
+function importPGN(){
+ const pgn=document.getElementById("pgnInput").value.trim();if(!pgn){setText("reviewStatus","Paste a PGN or choose a file first.");return;}
+ try{const ok=game.load_pgn(pgn,{sloppy:true});if(!ok){setText("reviewStatus","That PGN could not be parsed.");return;}selected=null;syncUndo();drawBoard();drawHistory();clearAnalysis();setText("boardTitle","Imported game · final position");const h=game.header(),result=h.Result||"*";document.getElementById("gameOutcome").value=result==="0-1"?"loss":result==="1-0"?"win":result==="1/2-1/2"?"draw":"unknown";setText("reviewStatus","Game loaded: "+game.history().length+" half-moves. Choose your colour and tap Review & learn.");}
+ catch(e){setText("reviewStatus","PGN error: "+e.message);}
+}
+function savePgnText(){document.getElementById("pgnInput").value=game.pgn();setText("reviewStatus","Current game PGN copied into the editor above.");}
+function clearLearningData(){if(!confirm("Delete the on-device learning profile and all saved review summaries?"))return;learningProfile={games:[],mistakes:[]};saveProfile();renderLearningProfile();setText("reviewStatus","Learning profile reset.");}
+function loadProfile(){try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||"{}");return {games:Array.isArray(p.games)?p.games:[],mistakes:Array.isArray(p.mistakes)?p.mistakes:[]};}catch(e){return {games:[],mistakes:[]};}}
+function saveProfile(){localStorage.setItem(PROFILE_KEY,JSON.stringify(learningProfile));}
+function renderLearningProfile(){
+ const games=learningProfile.games||[],losses=games.filter(g=>g.outcome==="loss").length,mistakes=learningProfile.mistakes||[];
+ setText("gamesCount",games.length);setText("lossCount",losses);setText("mistakeCount",mistakes.length);
+ if(!games.length){setHtml("learningSummary",'<div class="empty">Review completed games to reveal recurring patterns.</div>');return;}
+ const counts={Opening:0,Middlegame:0,Endgame:0};mistakes.forEach(m=>counts[m.phase]=(counts[m.phase]||0)+1);
+ const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+ let html='<div class="learningstat"><span>Most flagged phase</span><b>'+top[0]+' · '+top[1]+'</b></div>';
+ html+='<div class="learningstat"><span>Reviewed positions</span><b>'+mistakes.length+'</b></div>';
+ const repeated=Object.entries(counts).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]);
+ html+='<div class="muted" style="margin-top:9px">'+(repeated.length?"Pattern signal: "+repeated[0][0]+" decisions appear repeatedly in engine reviews.":"Keep reviewing games; the profile needs more samples before it can call a recurring weakness.")+'</div>';
+ setHtml("learningSummary",html);
+}
+function showTrainingPlan(){
+ const mistakes=learningProfile.mistakes||[];if(!mistakes.length){setText("voiceStatus","Review at least one completed game to build your practice focus.");return;}
+ const counts={Opening:0,Middlegame:0,Endgame:0};mistakes.forEach(m=>counts[m.phase]=(counts[m.phase]||0)+1);
+ const phase=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
+ const tasks={Opening:"Study the first 10 moves of your most-played openings. Compare your choices with the Masters Explorer.",Middlegame:"Practice candidate-move calculation: list checks, captures and threats before choosing a move.",Endgame:"Review king activity, passed pawns and basic rook/pawn endgames."};
+ setHtml("learningSummary",'<div class="notice"><strong>Your current practice focus: '+phase+'</strong><br>'+tasks[phase]+'<br><br>Based on '+mistakes.length+' engine-reviewed moments across '+learningProfile.games.length+' games.</div>');
+}
+
+function buildReviewSteps(){
+ const all=game.history({verbose:true});if(!all.length)return [];
+ const replay=new Chess(),steps=[];
+ all.forEach((m,index)=>{
+  const before=replay.fen(),turn=replay.turn(),made=replay.move({from:m.from,to:m.to,promotion:m.promotion||"q"});if(!made)return;
+  const after=replay.fen(),phase=index<20?"Opening":index<60?"Middlegame":"Endgame";
+  const selectedColor=document.getElementById("reviewColor").value;
+  if(selectedColor==="both"||selectedColor===turn)steps.push({before:before,after:after,uci:moveToUci(made),san:made.san,color:turn,ply:index+1,phase:phase,piece:made.piece});
+ });
+ return steps.slice(-18);
+}
+function reviewGame(){
+ if(!engineReady){setText("reviewStatus","Wait for Stockfish to finish loading.");return;}
+ if(reviewState){setText("reviewStatus","A review is already running.");return;}
+ const steps=buildReviewSteps();if(!steps.length){setText("reviewStatus","Load a PGN with moves, or make moves on the board first.");return;}
+ stopAnalysis();reviewState={steps:steps,index:0,phase:"before",preScore:null,postScore:null,lastScore:null,results:[],targetDepth:8};
+ setHtml("reviewResults","");setText("reviewStatus","Reviewing 0 / "+steps.length+" of your selected moves at depth 8. Keep the app open.");
+ runReviewSearch();
+}
+function runReviewSearch(){
+ if(!reviewState||!engineReady)return;
+ const s=reviewState.steps[reviewState.index];reviewState.lastScore=null;
+ engine.postMessage("stop");
+ if(reviewState.phase==="before"){engine.postMessage("position fen "+s.before);}
+ else{engine.postMessage("position fen "+s.after);}
+ engine.postMessage("go depth "+reviewState.targetDepth);
+ setText("reviewStatus","Reviewing "+(reviewState.index+1)+" / "+reviewState.steps.length+" · "+s.san+" · "+reviewState.phase+" move position");
+}
+function captureReviewInfo(line){
+ const depth=line.match(/\bdepth (\d+)/),multi=line.match(/\bmultipv (\d+)/),score=line.match(/\bscore (cp|mate) (-?\d+)/);
+ if(!depth||!score)return;if(multi&&Number(multi[1])!==1)return;
+ if(Number(depth[1])<reviewState.targetDepth)return;
+ const raw=Number(score[2]);reviewState.lastScore=score[1]==="mate"?(raw>0?10000:-10000):raw;
+}
+function finishReviewSearch(line){
+ if(!reviewState)return;
+ const state=reviewState,s=state.steps[state.index],best=(line.match(/bestmove ([a-h][1-8][a-h][1-8][qrbn]?)/)||[])[1]||"";
+ if(state.phase==="before"){
+  state.preScore=state.lastScore;state.best=best;state.phase="after";runReviewSearch();return;
+ }
+ state.postScore=state.lastScore;
+ if(state.preScore!==null&&state.postScore!==null){
+  const loss=Math.max(0,Math.round(state.preScore+state.postScore));
+  const level=loss>=250?"Blunder":loss>=100?"Mistake":loss>=50?"Inaccuracy":"Sound";
+  if(loss>=50)state.results.push({san:s.san,best:state.best,uci:s.uci,loss:loss,level:level,phase:s.phase,ply:s.ply,piece:s.piece,color:s.color,fen:s.before});
+ }
+ state.index++;state.phase="before";state.preScore=null;state.postScore=null;
+ setText("reviewStatus","Reviewed "+Math.min(state.index,state.steps.length)+" / "+state.steps.length+" selected moves. Found "+state.results.length+" key moments.");
+ if(state.index<state.steps.length){runReviewSearch();return;}
+ completeReview();
+}
+function completeReview(){
+ const state=reviewState;reviewState=null;engine.postMessage("setoption name MultiPV value 3");
+ const outcome=document.getElementById("gameOutcome").value,report={id:Date.now(),date:new Date().toISOString(),outcome:outcome,reviewed:state.steps.length,mistakes:state.results.length};
+ learningProfile.games.push(report);learningProfile.games=learningProfile.games.slice(-40);
+ state.results.forEach(m=>learningProfile.mistakes.push(m));learningProfile.mistakes=learningProfile.mistakes.slice(-300);
+ saveProfile();renderLearningProfile();renderReviewResults(state.results);
+ setText("reviewStatus","Review complete · "+state.steps.length+" moves checked · "+state.results.length+" key moments flagged. Profile updated on this device.");
+}
+function renderReviewResults(results){
+ if(!results.length){setHtml("reviewResults",'<div class="notice"><strong>No major evaluation drops were flagged.</strong><br>That does not mean every move was best, but the engine found no large losses at this review depth.</div>');return;}
+ const sorted=results.slice().sort((a,b)=>b.loss-a.loss).slice(0,8);let html='<div class="smalltitle" style="margin-top:10px">Largest evaluation drops</div>';
+ sorted.forEach(m=>{
+  html+='<div class="dbmove"><span style="color:'+(m.level==="Blunder"?"var(--red)":m.level==="Mistake"?"var(--amber)":"var(--cyan)")+';font-weight:850">'+m.level+'</span><span><b>'+escapeHtml(m.san)+'</b><div class="muted">'+m.phase+' · suggested '+escapeHtml(uciLineToSan(m.fen,m.best).split(" ")[0]||m.best)+'</div></span><span class="dbstats">−'+(m.loss/100).toFixed(2)+'</span></div>';
+ });
+ setHtml("reviewResults",html);
+}
+function stopReview(){
+ if(!reviewState)return;reviewState=null;if(engine&&engineReady)engine.postMessage("stop");engine.postMessage("setoption name MultiPV value 3");setText("reviewStatus","Review stopped. No partial results were added to your profile.");
 }
 
 function readPosition(){
-  const board=game.board();let white=0,black=0;
-  board.forEach(row=>row.forEach(p=>{if(p){if(p.color==="w")white++;else black++;}}));
-  const text="Position loaded. "+white+" white pieces and "+black+" black pieces. "+(game.turn()==="w"?"White":"Black")+" to move. "+(game.in_check()?"The side to move is in check.":"");
-  speakNative(text);setVoice(text);
+ const board=game.board();let white=0,black=0;board.forEach(row=>row.forEach(p=>{if(p){if(p.color==="w")white++;else black++;}}));
+ const msg="Position loaded. "+white+" white pieces and "+black+" black pieces. "+(game.turn()==="w"?"White":"Black")+" to move. "+(game.in_check()?"The side to move is in check.":"");
+ speakNative(msg);setText("voiceStatus",msg);
 }
 function speakNative(text){if(window.BoardSenseNative)BoardSenseNative.speak(text);else if("speechSynthesis"in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(text));}}
-function startVoice(){if(window.BoardSenseNative){BoardSenseNative.listen();setVoice("Listening…");}else{setVoice("Native voice input is unavailable in this build.");}}
-function setVoice(text){document.getElementById("voiceStatus").textContent=text;}
-window.onNativeVoiceResult=function(text){
-  const raw=String(text||"").trim(),cmd=raw.toLowerCase();
-  setVoice('Heard: "'+raw+'"');
-  if(cmd.includes("analyze")){analyzePosition();return;}
-  if(cmd.includes("undo")){undoMove();return;}
-  if(cmd.includes("new game")||cmd.includes("reset")){newGame();return;}
-  if(cmd.includes("flip")){flipBoard();return;}
-  if(cmd.includes("read")||cmd.includes("position")){readPosition();return;}
-  const m=cmd.match(/move ([a-h][1-8]) (?:to )?([a-h][1-8])/);
-  if(m){const moved=game.move({from:m[1],to:m[2],promotion:"q"});if(moved){selected=null;drawBoard();drawHistory();clearAnalysis();setVoice("Moved "+moved.san+".");}else setVoice("That move is not legal in this position.");return;}
-  setVoice("Command not recognized. Try analyze, undo, new game, flip board or read position.");
-};
+function startVoice(){if(window.BoardSenseNative){BoardSenseNative.listen();setText("voiceStatus","Listening…");}else setText("voiceStatus","Native voice input is unavailable in this build.");}
+function onNativeVoiceResult(text){
+ const raw=String(text||"").trim(),cmd=raw.toLowerCase();setText("voiceStatus",'Heard: "'+raw+'"');
+ if(cmd.includes("analyze")){analyzePosition();return;}
+ if(cmd.includes("undo")){undoMove();return;}
+ if(cmd.includes("new game")||cmd.includes("reset")){newGame();return;}
+ if(cmd.includes("flip")){flipBoard();return;}
+ if(cmd.includes("read")||cmd.includes("position")){readPosition();return;}
+ const m=cmd.match(/move ([a-h][1-8]) (?:to )?([a-h][1-8])/);
+ if(m){const moved=game.move({from:m[1],to:m[2],promotion:"q"});if(moved){selected=null;drawBoard();drawHistory();clearAnalysis();setText("voiceStatus","Moved "+moved.san+".");}else setText("voiceStatus","That move is not legal in this position.");return;}
+ setText("voiceStatus","Try analyze, undo, new game, flip board or read position.");
+}
+window.onNativeVoiceResult=onNativeVoiceResult;
 boot();
 </script>
-</body></html>
+</body>
+</html>
