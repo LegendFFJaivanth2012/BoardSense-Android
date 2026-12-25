@@ -195,6 +195,7 @@ function handleEngineLine(line){
  if(line.indexOf("uciok")>=0){engine.postMessage("setoption name MultiPV value 3");engine.postMessage("isready");return;}
  if(line.indexOf("readyok")>=0){engineReady=true;setText("enginePill","ENGINE READY");setText("analysisStatus","Stockfish is ready.");if(pendingAnalysis)runEngineSearch();return;}
  if(reviewState){
+  if(reviewState.phase==="pending")return;
   if(line.indexOf("info ")===0){captureReviewInfo(line);return;}
   if(line.indexOf("bestmove ")===0){finishReviewSearch(line);return;}
  }
@@ -380,14 +381,13 @@ function reviewGame(){
  if(!engineReady){setText("reviewStatus","Wait for Stockfish to finish loading.");return;}
  if(reviewState){setText("reviewStatus","A review is already running.");return;}
  const steps=buildReviewSteps();if(!steps.length){setText("reviewStatus","Load a PGN with moves, or make moves on the board first.");return;}
- stopAnalysis();reviewState={steps:steps,index:0,phase:"before",preScore:null,postScore:null,lastScore:null,results:[],targetDepth:8};
- setHtml("reviewResults","");setText("reviewStatus","Reviewing 0 / "+steps.length+" of your selected moves at depth 8. Keep the app open.");
- runReviewSearch();
+ pendingAnalysis=false;engine.postMessage("stop");reviewState={steps:steps,index:0,phase:"pending",preScore:null,postScore:null,lastScore:null,results:[],targetDepth:8};
+ setHtml("reviewResults","");setText("reviewStatus","Preparing review of "+steps.length+" selected moves. Keep the app open.");
+ setTimeout(()=>{if(reviewState){reviewState.phase="before";setText("reviewStatus","Reviewing 0 / "+steps.length+" of your selected moves at depth 8.");runReviewSearch();}},250);
 }
 function runReviewSearch(){
  if(!reviewState||!engineReady)return;
  const s=reviewState.steps[reviewState.index];reviewState.lastScore=null;
- engine.postMessage("stop");
  if(reviewState.phase==="before"){engine.postMessage("position fen "+s.before);}
  else{engine.postMessage("position fen "+s.after);}
  engine.postMessage("go depth "+reviewState.targetDepth);
