@@ -110,7 +110,7 @@ function drawBoard(){
   }));
   const side=game.turn()==="w"?"White":"Black";
   document.getElementById("turnPill").textContent=side.toUpperCase();
-  let label=game.is_checkmate()?"Checkmate":game.is_stalemate()?"Stalemate":game.is_threefold_repetition()?"Threefold repetition":game.in_draw()?"Draw":game.in_check()?side+" is in check":side+" to move";
+  let label=game.in_checkmate()?"Checkmate":game.in_stalemate()?"Stalemate":game.in_threefold_repetition()?"Threefold repetition":game.in_draw()?"Draw":game.in_check()?side+" is in check":side+" to move";
   document.getElementById("status").textContent=label;
   document.getElementById("fenText").textContent=game.fen();
 }
