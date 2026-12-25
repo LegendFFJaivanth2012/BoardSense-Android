@@ -1,17 +1,260 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820">
 <title>BoardSense</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="chess.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101820;color:#f3f5f7;font:16px system-ui;padding:20px}.wrap{max-width:520px;margin:auto}h1{font-size:28px;margin:8px 0;color:#e9c46a}p{color:#aeb9c4}.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:5px solid #263746;border-radius:8px;overflow:hidden}.sq{display:grid;place-items:center;font-size:clamp(25px,8vw,43px);cursor:pointer;position:relative}.light{background:#e6d8bd}.dark{background:#78917d}.selected{outline:4px solid #e9c46a;outline-offset:-4px}.panel{background:#1b2a36;border-radius:12px;padding:14px;margin-top:16px}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{border:0;border-radius:8px;padding:11px 14px;background:#e9c46a;color:#17212b;font-weight:700}button.secondary{background:#314656;color:white}#status{min-height:24px;font-weight:600}.muted{font-size:13px;color:#aeb9c4}
-</style></head><body><main class="wrap"><h1>♟ BoardSense</h1><p>Play, explore and review chess positions.</p><div id="board" class="board"></div><section class="panel"><div id="status">Loading chess engine…</div><div class="buttons"><button onclick="undo()">Undo</button><button class="secondary" onclick="reset()">New game</button><button class="secondary" onclick="flip()">Flip board</button></div><p class="muted" id="fen"></p></section><section class="panel"><b>Analysis & voice</b><p class="muted">Position and move review are in the starter build. Camera board recognition and spoken coaching are not implemented yet.</p><div class="buttons"><button class="secondary" onclick="speak()">Read position</button></div></section></main>
+:root{color-scheme:dark;--bg:#101820;--panel:#1b2a36;--line:#304454;--gold:#e9c46a;--muted:#aeb9c4;--white:#eee4d4;--green:#829b83}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f5f7;font:15px system-ui,-apple-system,sans-serif;padding:18px}
+.wrap{max-width:560px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 16px}h1{font-size:28px;line-height:1;margin:0;color:var(--gold)}h2{font-size:17px;margin:0 0 10px}.sub{color:var(--muted);margin:8px 0 16px;font-size:13px}
+.pill{font-size:11px;border:1px solid var(--line);border-radius:30px;padding:6px 9px;color:#c9d6df}
+.panel{background:var(--panel);border:1px solid #263947;border-radius:14px;padding:14px;margin-top:14px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:5px solid #273a49;border-radius:10px;overflow:hidden;box-shadow:0 8px 25px #0005}
+.sq{position:relative;display:grid;place-items:center;font-size:clamp(26px,8.4vw,45px);line-height:1;cursor:pointer;user-select:none}
+.light{background:#e9ddc8;color:#17232c}.dark{background:#78917d;color:#17232c}.selected{box-shadow:inset 0 0 0 4px var(--gold)}
+.sq.target:after{content:"";position:absolute;width:23%;height:23%;border-radius:50%;background:#263c3b80}
+.sq.capture:after{content:"";position:absolute;inset:3px;border:4px solid #263c3b80;border-radius:50%}
+.statusline{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:24px;font-weight:650}.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button,select,input{font:inherit}button{border:0;border-radius:9px;padding:10px 13px;background:var(--gold);color:#17212b;font-weight:700;cursor:pointer}button.secondary{background:#314656;color:#f4f6f8}button.ghost{background:transparent;color:#d9e2e8;border:1px solid var(--line)}button:disabled{opacity:.45}
+button.small{padding:7px 9px;font-size:12px}.status{color:var(--muted);font-size:12px;margin-top:9px;min-height:18px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.evalrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.evalscore{color:var(--gold);font-weight:800;min-width:48px}.move{font-weight:700}.pv{color:var(--muted);font-size:12px;margin-top:3px}
+select,input[type=text]{background:#10202b;color:white;border:1px solid var(--line);border-radius:8px;padding:9px;max-width:100%}
+input[type=file]{display:none}.photo{width:100%;max-height:220px;object-fit:contain;background:#0d161d;border-radius:9px;margin-top:10px}
+.palette{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}.palette button{padding:8px 0;font-size:21px;background:#263b49;color:white}.palette button.active{outline:2px solid var(--gold);background:#3c5362}.editorboard{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:4px solid #273a49;border-radius:8px;overflow:hidden}.editorboard .sq{font-size:clamp(22px,7vw,37px)}
+textarea{width:100%;min-height:56px;background:#10202b;color:white;border:1px solid var(--line);border-radius:8px;padding:9px}
+details summary{cursor:pointer;color:#d9e2e8;font-weight:650}.history{font-size:13px;color:var(--muted);line-height:1.6;max-height:80px;overflow:auto}
+.hidden{display:none!important}.notice{background:#172c32;border-left:3px solid var(--gold);padding:10px;border-radius:7px;color:#ced9de;font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><h1>♟ BoardSense</h1><span class="pill" id="enginePill">ENGINE STARTING</span></header>
+  <p class="sub">Chess practice • position study • post-game review</p>
+
+  <div class="board" id="board" aria-label="Chessboard"></div>
+
+  <section class="panel">
+    <div class="statusline"><span id="status">Preparing board…</span><span class="pill" id="turnPill">WHITE</span></div>
+    <div class="btns">
+      <button onclick="undoMove()">Undo</button>
+      <button class="secondary" onclick="newGame()">New game</button>
+      <button class="secondary" onclick="flipBoard()">Flip</button>
+    </div>
+    <p class="muted" id="fenText"></p>
+    <div class="row"><b>Moves</b><button class="ghost small" onclick="copyPGN()">Copy PGN</button></div>
+    <div class="history" id="history">No moves yet.</div>
+  </section>
+
+  <section class="panel">
+    <div class="row"><h2>Engine analysis</h2><span class="pill">Stockfish 19 · on-device</span></div>
+    <p class="muted">Analyze the current position for practice and review. Engine work runs locally on your phone.</p>
+    <div class="row"><label for="depth">Search depth</label><select id="depth"><option value="10">10 · quick</option><option value="12" selected>12 · balanced</option><option value="15">15 · deeper</option><option value="18">18 · intensive</option></select></div>
+    <div class="btns"><button onclick="analyzePosition()">Analyze position</button><button class="secondary" onclick="stopAnalysis()">Stop</button></div>
+    <div class="status" id="analysisStatus">Engine is loading…</div>
+    <div id="analysisResults" class="muted">Run an analysis to see the top candidate moves and evaluation.</div>
+  </section>
+
+  <section class="panel">
+    <div class="row"><h2>Photo position setup</h2><span class="pill">Camera / gallery</span></div>
+    <p class="muted">Take or choose a photo of a physical board, then use the editor to enter the pieces. Automatic piece recognition is not included yet.</p>
+    <label for="boardPhoto"><button class="secondary">Choose board photo</button></label>
+    <input id="boardPhoto" type="file" accept="image/*" capture="environment" onchange="showPhoto(event)">
+    <img id="photoPreview" class="photo hidden" alt="Selected chessboard photo">
+    <div class="btns"><button onclick="openEditor()">Open position editor</button><button class="ghost" onclick="startEmptyEditor()">Start from empty</button></div>
+    <div id="editor" class="hidden">
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <div class="row"><b>Tap a piece, then tap a square</b><span class="muted">Set up the photo position</span></div>
+      <div class="palette" id="palette"></div>
+      <div class="editorboard" id="editorBoard"></div>
+      <div class="row" style="margin-top:10px"><label for="editTurn">Side to move</label><select id="editTurn"><option value="w">White</option><option value="b">Black</option></select></div>
+      <div class="btns"><button onclick="applyEditedPosition()">Use this position</button><button class="secondary" onclick="clearEditor()">Clear squares</button><button class="ghost" onclick="closeEditor()">Close</button></div>
+      <p class="muted">For a legal position, place exactly one king for each side. Castling and en-passant rights are set to none in this manual editor.</p>
+    </div>
+    <div class="row" style="margin-top:12px"><input id="fenInput" type="text" placeholder="Paste a FEN position" style="flex:1;min-width:0"><button class="secondary" onclick="loadFen()">Load FEN</button></div>
+  </section>
+
+  <section class="panel">
+    <div class="row"><h2>Voice coach</h2><span class="pill">Android voice</span></div>
+    <p class="muted">Ask BoardSense to read the position or use short commands. Voice commands are for controlling your practice and review session.</p>
+    <div class="btns"><button onclick="startVoice()">🎙 Speak</button><button class="secondary" onclick="readPosition()">Read position</button></div>
+    <div class="status" id="voiceStatus">Try: “analyze”, “undo”, “new game”, “flip board”, or “read position”.</div>
+  </section>
+  <p class="muted" style="text-align:center;margin:18px 0 4px">BoardSense · Built for learning and reviewing chess</p>
+</main>
+
 <script>
-const symbols={wp:'♙',wn:'♘',wb:'♗',wr:'♖',wq:'♕',wk:'♔',bp:'♟',bn:'♞',bb:'♝',br:'♜',bq:'♛',bk:'♚'};
-let game,selected=null,flipped=false;
-function start(){if(typeof Chess==='undefined'){document.getElementById('status').textContent='Chess engine could not load. Connect to the internet and reopen the app.';return}game=new Chess();draw()}
-function draw(){const root=document.getElementById('board');root.innerHTML='';let files=flipped?['h','g','f','e','d','c','b','a']:['a','b','c','d','e','f','g','h'];let ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];ranks.forEach((r,ri)=>files.forEach((f,fi)=>{let sq=f+r,p=game.get(sq),el=document.createElement('div');el.className='sq '+((ri+fi)%2?'dark':'light')+(selected===sq?' selected':'');el.textContent=p?symbols[p.color+p.type]:'';el.onclick=()=>tap(sq);root.appendChild(el)}));document.getElementById('fen').textContent=game.fen();document.getElementById('status').textContent=game.in_checkmate()?'Checkmate':game.in_draw()?'Draw':game.in_check()?'Check — '+(game.turn()==='w'?'White':'Black')+' to move':(game.turn()==='w'?'White':'Black')+' to move'}
-function tap(sq){if(!game)return;if(!selected){if(game.get(sq)&&game.get(sq).color===game.turn())selected=sq}else{let m=game.move({from:selected,to:sq,promotion:'q'});selected=null;if(!m&&game.get(sq)&&game.get(sq).color===game.turn())selected=sq}draw()}
-function undo(){if(game){game.undo();selected=null;draw()}}function reset(){if(game){game.reset();selected=null;draw()}}function flip(){flipped=!flipped;draw()}
-function speak(){if(!game||!('speechSynthesis'in window)){return}let msg=new SpeechSynthesisUtterance(document.getElementById('status').textContent);speechSynthesis.speak(msg)}
-start();
-</script></body></html>
+const PIECES={wp:"♙",wn:"♘",wb:"♗",wr:"♖",wq:"♕",wk:"♔",bp:"♟",bn:"♞",bb:"♝",br:"♜",bq:"♛",bk:"♚"};
+let game=null, selected=null, flipped=false, engine=null, engineReady=false, pendingAnalysis=false, analysisTurn="w";
+let editMap={}, selectedEditPiece={color:"w",type:"p"}, photoUrl=null;
+const files=["a","b","c","d","e","f","g","h"];
+
+function boot(){
+  if(typeof Chess!=="function"){document.getElementById("status").textContent="Chess rules library did not load. Rebuild the APK from GitHub Actions.";return}
+  game=new Chess(); drawBoard(); drawHistory(); initEngine(); buildPalette();
+}
+function getLegalTargets(square){
+  try{return game.moves({square:square,verbose:true}).map(m=>m.to)}catch(e){return []}
+}
+function drawBoard(){
+  const root=document.getElementById("board");root.innerHTML="";
+  const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
+  const viewFiles=flipped?files.slice().reverse():files;
+  const targets=selected?getLegalTargets(selected):[];
+  ranks.forEach((rank,ri)=>viewFiles.forEach((file,fi)=>{
+    const sq=file+rank,p=game.get(sq),el=document.createElement("div");
+    el.className="sq "+(((ri+fi)%2)?"dark":"light")+(selected===sq?" selected":"")+(targets.includes(sq)?" "+(p?"capture":"target"):"");
+    el.textContent=p?PIECES[p.color+p.type]:"";el.setAttribute("aria-label",sq);el.onclick=()=>tapSquare(sq);root.appendChild(el);
+  }));
+  const side=game.turn()==="w"?"White":"Black";
+  document.getElementById("turnPill").textContent=side.toUpperCase();
+  let label=game.is_checkmate()?"Checkmate":game.is_stalemate()?"Stalemate":game.is_threefold_repetition()?"Threefold repetition":game.in_draw()?"Draw":game.in_check()?side+" is in check":side+" to move";
+  document.getElementById("status").textContent=label;
+  document.getElementById("fenText").textContent=game.fen();
+}
+function tapSquare(sq){
+  if(!selected){const p=game.get(sq);if(p&&p.color===game.turn())selected=sq;}
+  else{
+    const move=game.move({from:selected,to:sq,promotion:"q"});
+    if(!move){const p=game.get(sq);selected=(p&&p.color===game.turn())?sq:null;}else{selected=null;clearAnalysis();}
+  }
+  drawBoard();drawHistory();
+}
+function undoMove(){if(game&&game.undo()){selected=null;drawBoard();drawHistory();clearAnalysis();}}
+function newGame(){game.reset();selected=null;drawBoard();drawHistory();clearAnalysis();}
+function flipBoard(){flipped=!flipped;drawBoard();}
+function drawHistory(){
+  const moves=game.history();document.getElementById("history").textContent=moves.length?moves.map((m,i)=>(i%2===0?((i/2+1)+". "):"")+m).join("  "):"No moves yet.";
+}
+function copyPGN(){copyText(game.pgn(),"PGN copied.");}
+function copyText(text,msg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>setVoice(msg)).catch(()=>setVoice("Copy was blocked by Android."));}else{setVoice("Clipboard is unavailable in this view.");}}
+
+function initEngine(){
+  try{
+    engine=new Worker("engine/stockfish-19-lite-single.js");
+    engine.onmessage=function(ev){handleEngineLine(String(ev.data||""));};
+    engine.onerror=function(){document.getElementById("enginePill").textContent="ENGINE ERROR";document.getElementById("analysisStatus").textContent="Could not start Stockfish. Rebuild the app to include the engine files.";};
+    document.getElementById("enginePill").textContent="ENGINE CONNECTING";
+    engine.postMessage("uci");
+  }catch(e){
+    document.getElementById("enginePill").textContent="ENGINE UNAVAILABLE";
+    document.getElementById("analysisStatus").textContent="Engine worker could not start: "+e.message;
+  }
+}
+function handleEngineLine(line){
+  if(line.indexOf("uciok")>=0){engine.postMessage("setoption name MultiPV value 3");engine.postMessage("isready");return;}
+  if(line.indexOf("readyok")>=0){engineReady=true;document.getElementById("enginePill").textContent="ENGINE READY";document.getElementById("analysisStatus").textContent="Stockfish is ready for local analysis.";if(pendingAnalysis)runEngineSearch();return;}
+  if(line.indexOf("info ")===0){renderEngineInfo(line);return;}
+  if(line.indexOf("bestmove ")===0){
+    const m=line.match(/bestmove ([a-h][1-8][a-h][1-8][qrbn]?)/);
+    if(m){const san=uciLineToSan(game.fen(),m[1]);document.getElementById("analysisStatus").textContent="Search complete · best move: "+(san||m[1]);}
+  }
+}
+function analyzePosition(){
+  if(!engine){initEngine();pendingAnalysis=true;document.getElementById("analysisStatus").textContent="Starting engine…";return;}
+  pendingAnalysis=true;analysisTurn=game.turn();document.getElementById("analysisResults").innerHTML="";
+  document.getElementById("analysisStatus").textContent="Preparing analysis…";
+  if(engineReady)runEngineSearch();
+}
+function runEngineSearch(){
+  if(!engine||!engineReady||!pendingAnalysis)return;
+  pendingAnalysis=false;engine.postMessage("stop");
+  analysisTurn=game.turn();
+  document.getElementById("analysisStatus").textContent="Analyzing current position…";
+  document.getElementById("analysisResults").innerHTML="";
+  engine.postMessage("position fen "+game.fen());
+  engine.postMessage("go depth "+document.getElementById("depth").value);
+}
+function stopAnalysis(){pendingAnalysis=false;if(engine&&engineReady)engine.postMessage("stop");document.getElementById("analysisStatus").textContent="Analysis stopped.";}
+function clearAnalysis(){if(engine&&engineReady)engine.postMessage("stop");document.getElementById("analysisResults").innerHTML="Run an analysis to see candidate moves.";document.getElementById("analysisStatus").textContent="Position changed. Run analysis again.";pendingAnalysis=false;}
+function uciLineToSan(fen,uciLine){
+  try{const temp=new Chess(fen),tokens=uciLine.match(/[a-h][1-8][a-h][1-8][qrbn]?/g)||[],sans=[];
+    tokens.forEach(t=>{const m=temp.move({from:t.slice(0,2),to:t.slice(2,4),promotion:t[4]||"q"});if(m)sans.push(m.san);});
+    return sans.join(" ");
+  }catch(e){return uciLine;}
+}
+function renderEngineInfo(line){
+  const depthMatch=line.match(/\bdepth (\d+)/),mpMatch=line.match(/\bmultipv (\d+)/),scoreMatch=line.match(/\bscore (cp|mate) (-?\d+)/),pvMatch=line.match(/\bpv (.+)$/);
+  if(!depthMatch||!scoreMatch||!pvMatch)return;
+  const multi=mpMatch?Number(mpMatch[1]):1,kind=scoreMatch[1],raw=Number(scoreMatch[2]);
+  const whiteScore=analysisTurn==="w"?raw:-raw;
+  const score=kind==="mate"?(whiteScore>0?"M"+Math.abs(whiteScore):"−M"+Math.abs(whiteScore)):(whiteScore/100>=0?"+":"")+(whiteScore/100).toFixed(2);
+  const san=uciLineToSan(game.fen(),pvMatch[1]);
+  const first=san.split(" ")[0]||"—";
+  let el=document.getElementById("pv-"+multi);
+  if(!el){el=document.createElement("div");el.className="evalrow";el.id="pv-"+multi;document.getElementById("analysisResults").appendChild(el);}
+  el.innerHTML='<span class="evalscore">'+escapeHtml(score)+'</span><span style="flex:1"><span class="move">'+escapeHtml(first)+'</span><div class="pv">'+escapeHtml(san)+'</div></span><span class="muted">d'+depthMatch[1]+'</span>';
+  document.getElementById("analysisStatus").textContent="Searching · depth "+depthMatch[1]+" · top 3 lines";
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function showPhoto(ev){
+  const file=ev.target.files&&ev.target.files[0];if(!file)return;
+  if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(file);
+  const img=document.getElementById("photoPreview");img.src=photoUrl;img.classList.remove("hidden");
+  document.getElementById("voiceStatus").textContent="Board photo ready. Open the editor and match the pieces square by square.";
+}
+function openEditor(){editMap={};const b=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p)editMap[files[c]+(8-r)]={color:p.color,type:p.type};}document.getElementById("editTurn").value=game.turn();document.getElementById("editor").classList.remove("hidden");drawEditor();}
+function startEmptyEditor(){editMap={};document.getElementById("editTurn").value="w";document.getElementById("editor").classList.remove("hidden");drawEditor();}
+function closeEditor(){document.getElementById("editor").classList.add("hidden");}
+function buildPalette(){
+  const root=document.getElementById("palette");root.innerHTML="";
+  [["w","k"],["w","q"],["w","r"],["w","b"],["w","n"],["w","p"],["b","k"],["b","q"],["b","r"],["b","b"],["b","n"],["b","p"]].forEach(x=>{
+    const btn=document.createElement("button");btn.textContent=PIECES[x[0]+x[1]];btn.className=(selectedEditPiece.color===x[0]&&selectedEditPiece.type===x[1])?"active":"";
+    btn.onclick=()=>{selectedEditPiece={color:x[0],type:x[1]};buildPalette();};root.appendChild(btn);
+  });
+  const eraser=document.createElement("button");eraser.textContent="⌫";eraser.className=selectedEditPiece.type==="clear"?"active":"";eraser.onclick=()=>{selectedEditPiece={color:"w",type:"clear"};buildPalette();};root.appendChild(eraser);
+}
+function drawEditor(){
+  const root=document.getElementById("editorBoard");root.innerHTML="";
+  for(let r=8;r>=1;r--)for(let c=0;c<8;c++){
+    const sq=files[c]+r,p=editMap[sq],el=document.createElement("div");el.className="sq "+(((8-r+c)%2)?"dark":"light");el.textContent=p?PIECES[p.color+p.type]:"";
+    el.onclick=()=>{if(selectedEditPiece.type==="clear")delete editMap[sq];else editMap[sq]={color:selectedEditPiece.color,type:selectedEditPiece.type};drawEditor();};root.appendChild(el);
+  }
+}
+function clearEditor(){editMap={};drawEditor();}
+function buildFenFromEditor(){
+  let rows=[];
+  for(let rank=8;rank>=1;rank--){let row="",empty=0;for(const file of files){const p=editMap[file+rank];if(!p){empty++;continue;}if(empty){row+=empty;empty=0;}row+=p.color==="w"?p.type.toUpperCase():p.type;}if(empty)row+=empty;rows.push(row);}
+  return rows.join("/")+" "+document.getElementById("editTurn").value+" - - 0 1";
+}
+function applyEditedPosition(){
+  const whiteKings=Object.values(editMap).filter(p=>p.color==="w"&&p.type==="k").length;
+  const blackKings=Object.values(editMap).filter(p=>p.color==="b"&&p.type==="k").length;
+  if(whiteKings!==1||blackKings!==1){setVoice("Place exactly one white king and one black king before applying.");return;}
+  for(const sq in editMap){if(editMap[sq].type==="p"&&(sq[1]==="1"||sq[1]==="8")){setVoice("Pawns cannot start on the first or eighth rank.");return;}}
+  try{const ok=game.load(buildFenFromEditor());if(!ok){setVoice("That arrangement is not a valid FEN position.");return;}selected=null;closeEditor();drawBoard();drawHistory();clearAnalysis();setVoice("Position loaded. You can now analyze it.");}
+  catch(e){setVoice("Could not load that position: "+e.message);}
+}
+function loadFen(){
+  const fen=document.getElementById("fenInput").value.trim();if(!fen){setVoice("Paste a FEN string first.");return;}
+  try{const ok=game.load(fen);if(!ok){setVoice("That FEN string is invalid.");return;}selected=null;drawBoard();drawHistory();clearAnalysis();setVoice("FEN position loaded.");}
+  catch(e){setVoice("Invalid FEN: "+e.message);}
+}
+
+function readPosition(){
+  const board=game.board();let white=0,black=0;
+  board.forEach(row=>row.forEach(p=>{if(p){if(p.color==="w")white++;else black++;}}));
+  const text="Position loaded. "+white+" white pieces and "+black+" black pieces. "+(game.turn()==="w"?"White":"Black")+" to move. "+(game.in_check()?"The side to move is in check.":"");
+  speakNative(text);setVoice(text);
+}
+function speakNative(text){if(window.BoardSenseNative)BoardSenseNative.speak(text);else if("speechSynthesis"in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(text));}}
+function startVoice(){if(window.BoardSenseNative){BoardSenseNative.listen();setVoice("Listening…");}else{setVoice("Native voice input is unavailable in this build.");}}
+function setVoice(text){document.getElementById("voiceStatus").textContent=text;}
+window.onNativeVoiceResult=function(text){
+  const raw=String(text||"").trim(),cmd=raw.toLowerCase();
+  setVoice('Heard: "'+raw+'"');
+  if(cmd.includes("analyze")){analyzePosition();return;}
+  if(cmd.includes("undo")){undoMove();return;}
+  if(cmd.includes("new game")||cmd.includes("reset")){newGame();return;}
+  if(cmd.includes("flip")){flipBoard();return;}
+  if(cmd.includes("read")||cmd.includes("position")){readPosition();return;}
+  const m=cmd.match(/move ([a-h][1-8]) (?:to )?([a-h][1-8])/);
+  if(m){const moved=game.move({from:m[1],to:m[2],promotion:"q"});if(moved){selected=null;drawBoard();drawHistory();clearAnalysis();setVoice("Moved "+moved.san+".");}else setVoice("That move is not legal in this position.");return;}
+  setVoice("Command not recognized. Try analyze, undo, new game, flip board or read position.");
+};
+boot();
+</script>
+</body></html>
