@@ -11,6 +11,7 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.net.Uri
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -26,10 +27,12 @@ class MainActivity : Activity() {
     private var tts: TextToSpeech? = null
     private var recognizer: SpeechRecognizer? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingCameraRequest: PermissionRequest? = null
 
     companion object {
         private const val FILE_CHOOSER_REQUEST = 4102
         private const val AUDIO_PERMISSION_REQUEST = 4103
+        private const val CAMERA_PERMISSION_REQUEST = 4104
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +54,7 @@ class MainActivity : Activity() {
             settings.allowFileAccess = false
             settings.allowContentAccess = true
             settings.setSupportMultipleWindows(false)
+            settings.mediaPlaybackRequiresUserGesture = false
             webViewClient = object : WebViewClientCompat() {
                 override fun shouldInterceptRequest(
                     view: WebView,
@@ -71,6 +75,32 @@ class MainActivity : Activity() {
                     } catch (e: Exception) {
                         fileCallback = null
                         false
+                    }
+                }
+
+                override fun onPermissionRequest(request: PermissionRequest) {
+                    val asksForCamera = request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
+                    if (!asksForCamera) {
+                        request.deny()
+                        return
+                    }
+                    runOnUiThread {
+                        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                            request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+                        } else {
+                            pendingCameraRequest?.deny()
+                            pendingCameraRequest = request
+                            requestPermissions(
+                                arrayOf(Manifest.permission.CAMERA),
+                                CAMERA_PERMISSION_REQUEST
+                            )
+                        }
+                    }
+                }
+
+                override fun onPermissionRequestCanceled(request: PermissionRequest) {
+                    if (pendingCameraRequest == request) {
+                        pendingCameraRequest = null
                     }
                 }
             }
@@ -150,11 +180,25 @@ class MainActivity : Activity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == AUDIO_PERMISSION_REQUEST) {
-            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                startRecognition()
-            } else {
-                sendVoiceResult("Microphone permission was not granted.")
+        when (requestCode) {
+            AUDIO_PERMISSION_REQUEST -> {
+                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    startRecognition()
+                } else {
+                    sendVoiceResult("Microphone permission was not granted.")
+                }
+            }
+            CAMERA_PERMISSION_REQUEST -> {
+                val request = pendingCameraRequest
+                pendingCameraRequest = null
+                if (request != null) {
+                    if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+                    } else {
+                        request.deny()
+                        sendVoiceResult("Camera permission was not granted. You can still choose a photo.")
+                    }
+                }
             }
         }
     }
@@ -170,6 +214,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        pendingCameraRequest?.deny()
+        pendingCameraRequest = null
         recognizer?.destroy()
         recognizer = null
         tts?.stop()
