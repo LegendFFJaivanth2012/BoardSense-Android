@@ -14,6 +14,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Prepare offline chess rules and Stockfish engine
+        run: |
+          mkdir -p app/src/main/assets/engine
+          curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.js -o app/src/main/assets/chess.js
+          curl -fsSL https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2/stockfish-19-lite-single.js -o app/src/main/assets/engine/stockfish-19-lite-single.js
+          curl -fsSL https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2/stockfish-19-lite-single.wasm -o app/src/main/assets/engine/stockfish-19-lite-single.wasm
+          curl -fsSL https://raw.githubusercontent.com/nmrugg/stockfish.js/v19.0.2/Copying.txt -o app/src/main/assets/engine/Stockfish-GPL-3.0.txt
+          test -s app/src/main/assets/chess.js
+          test -s app/src/main/assets/engine/stockfish-19-lite-single.js
+          test -s app/src/main/assets/engine/stockfish-19-lite-single.wasm
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
